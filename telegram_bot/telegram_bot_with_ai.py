@@ -10,14 +10,18 @@ import time
 from predictor import predict_image
 
 # Load configuration
-with open(r'C:\Users\denys\Desktop\My-Projects\Breedify\telegram_bot\config.json', 'r') as config_file:
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_PATH = os.path.join(BASE_DIR, 'config.json')
+
+with open(CONFIG_PATH, 'r') as config_file:
     config = json.load(config_file)
 
 BOT_TOKEN = config['BOT_TOKEN']
-MODEL_PATH = config['MODEL_PATH']
-FOLDER_PATH = config['FOLDER_PATH']
-LABEL_PATH = config['LABEL_PATH']
-TRAINING_FOLDER = config['SAVE_FOLDER_PATH']
+# Force paths to be absolute
+MODEL_PATH = os.path.join(BASE_DIR, config['MODEL_PATH'])
+FOLDER_PATH = os.path.join(BASE_DIR, config['FOLDER_PATH'])
+LABEL_PATH = os.path.join(BASE_DIR, config['LABEL_PATH'])
+TRAINING_FOLDER = os.path.join(BASE_DIR, config['SAVE_FOLDER_PATH'])
 USER_DATA = {}
 RESULT_BREED = ''
 
@@ -27,7 +31,7 @@ def generate_code_for_image():
     return ''.join(random.choices(string.digits, k=10))
 
 # Define the file path
-file_path = "users.txt"
+file_path = r"telegram_bot/users.txt"
 
 # Check if the file exists; if not, create it and write a header
 if not os.path.exists(file_path):

@@ -41,11 +41,15 @@ class F1Score(Metric):
 
 custom_objects = {"F1Score": F1Score}
 
-with open(r'C:\Users\denys\Desktop\My-Projects\Breedify\telegram_bot\config.json', 'r') as config_file:
-    config=json.load(config_file)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_PATH = os.path.join(BASE_DIR, 'config.json')
 
-MODEL_PATH = config['MODEL_PATH']
-LABEL_PATH = config['LABEL_PATH']
+with open(CONFIG_PATH, 'r') as config_file:
+    config = json.load(config_file)
+
+# Force paths to be absolute by joining them with BASE_DIR
+MODEL_PATH = os.path.join(BASE_DIR, config['MODEL_PATH'])
+LABEL_PATH = os.path.join(BASE_DIR, config['LABEL_PATH'])
 
 labels_df = pd.read_csv(LABEL_PATH)
 dog_breeds = sorted(labels_df['Breed'].str.lower().str.replace(" ", "_"))
