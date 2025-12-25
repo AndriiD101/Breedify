@@ -6,6 +6,8 @@ from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 import random
 import string
 import time
+import requests
+import os
 
 from predictor import predict_image
 
@@ -25,10 +27,29 @@ TRAINING_FOLDER = os.path.join(BASE_DIR, config['SAVE_FOLDER_PATH'])
 USER_DATA = {}
 RESULT_BREED = ''
 
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/tg-users/")
+
 bot = telebot.TeleBot(BOT_TOKEN)
 
 def generate_code_for_image():
     return ''.join(random.choices(string.digits, k=10))
+
+def save_user_to_api(user_id, username, first_name, last_name):
+    """Sends user data to the FastAPI backend to be saved in the DB."""
+    payload = {
+        "id": user_id,
+        "UserName": username,
+        "FirstName": first_name,
+        "LastName": last_name
+    }
+    try:
+        response = requests.post(API_URL, json=payload)
+        if response.status_code == 200:
+            print(f"User {user_id} saved/verified in DB successfully.")
+        else:
+            print(f"Failed to save user. API responded with: {response.status_code} - {response.text}")
+    except requests.exceptions.ConnectionError:
+        print("Could not connect to the API. Is FastAPI running?")
 
 # Define the file path
 file_path = r"telegram_bot/users.txt"
@@ -36,7 +57,7 @@ file_path = r"telegram_bot/users.txt"
 # Check if the file exists; if not, create it and write a header
 if not os.path.exists(file_path):
     with open(file_path, "w", encoding="utf-8") as file:
-        file.write("UserID, Username, FirstName\n")
+        file.write("UserID, Username, FirstName, LastName\n")
 
 def is_user_in_file(user_id):
     """Check if a user is already in the file."""
@@ -47,16 +68,15 @@ def is_user_in_file(user_id):
     return False
 
 @bot.message_handler(commands=['start', 'restart'])
-def kommand(message):
+def command(message):
     # Extract user details
     user_id = message.from_user.id
-    username = message.from_user.username if message.from_user.username else "NoUsername"
-    first_name = message.from_user.first_name
+    username = message.from_user.username  # Can be None, API handles this
+    first_name = message.from_user.first_name 
+    last_name = message.from_user.last_name 
     
-    # Check if user is already in the file
-    if not is_user_in_file(user_id):
-        with open(file_path, "a", encoding="utf-8") as file:
-            file.write(f"{user_id}, {username}, {first_name}\n")
+    # <--- NEW: Call the API instead of writing to text file
+    save_user_to_api(user_id, username, first_name, last_name)
     
     markup = InlineKeyboardMarkup()
     markup.row_width = 1

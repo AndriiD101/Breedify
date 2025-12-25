@@ -1,0 +1,27 @@
+# --- Core Backend ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic-settings>=2.2.0
+
+# --- Database ---
+sqlmodel>=0.0.16
+alembic>=1.13.1
+psycopg2-binary>=2.9.9  # PostgreSQL driver
+
+# --- AI & Computer Vision (PyTorch) ---
+# Note: In production, install torch with specific CUDA version URLs if needed
+torch>=2.2.0
+tensorflow
+asyncio
+torchvision>=0.17.0
+ultralytics>=8.1.0  # Keep only if using YOLO, otherwise remove
+pillow>=10.2.0
+numpy>=1.26.0
+
+# --- Telegram Bot ---
+pyTelegramBotAPI>=4.16.0
+
+# --- Utilities ---
+requests>=2.31.0
+python-dotenv>=1.0.1  # To read .env files
+python-multipart>=0.0.9 # For image uploads

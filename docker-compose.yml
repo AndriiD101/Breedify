@@ -1,0 +1,37 @@
+services:
+  # Service 1: The FastAPI Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: breedify_backend
+    ports:
+      - "8000:8000"  # Expose port 8000 to your computer
+    volumes:
+      - ./breedify.db:/app/breedify.db  # Persist the database file!
+    networks:
+      - breedify_network
+
+  # Service 2: The Telegram Bot
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: breedify_bot
+    environment:
+      # This tells the bot to talk to the 'backend' service, not localhost
+      - API_URL=http://backend:8000/tg-users/
+      # Pass your config.json values here or ensure config.json is copied
+    volumes:
+      # Map the folders so saved images appear on your actual computer
+      - ./saved_data:/app/saved_data
+      - ./config.json:/app/config.json
+    depends_on:
+      - backend  # Wait for backend to start before starting bot
+    networks:
+      - breedify_network
+
+# Create a shared network so they can talk to each other
+networks:
+  breedify_network:
+    driver: bridge
