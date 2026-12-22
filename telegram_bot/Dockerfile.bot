@@ -1,19 +1,20 @@
-# Use an official lightweight Python image
+# telegram_bot/Dockerfile.bot
 FROM python:3.10-slim
 
-# Set working directory
 WORKDIR /app
 
-# Install system dependencies (sometimes needed for CV/AI libraries)
-RUN apt-get update && apt-get install -y libgl1-mesa-glx libglib2.0-0
+# FIX: Replaced 'libgl1-mesa-glx' with 'libgl1' and added 'libglx-mesa0' just in case
+RUN apt-get update && apt-get install -y \
+    libgl1 \
+    libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install
+# Copy root requirements and install
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the project files
+# Copy the ENTIRE project
 COPY . .
 
 # Command to run the bot
-# Make sure to replace 'telegram_bot/your_bot_script.py' with your ACTUAL filename
-CMD ["python", "telegram_bot/bot_main.py"]
+CMD ["python", "telegram_bot/Telegram_bot_with_ai.py"]
